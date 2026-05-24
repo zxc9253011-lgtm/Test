@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>陳立安 — 全端工程師</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080b10;
+    --bg2: #0d1117;
+    --bg3: #161b22;
+    --border: #21262d;
+    --accent: #00f5a0;
+    --accent2: #00d4ff;
+    --accent3: #ff6b6b;
+    --text: #e6edf3;
+    --text-dim: #7d8590;
+    --text-muted: #484f58;
+    --glow: rgba(0, 245, 160, 0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── Noise overlay ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.5;
+  }
+
+  /* ── Grid background ── */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,160,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── Nav ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 48px;
+    background: rgba(8,11,16,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+  }
+
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ── Main layout ── */
+  main { position: relative; z-index: 1; }
+
+  section { padding: 100px 0; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 48px; }
+
+  /* ── Hero ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding-top: 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,245,160,0.08) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .hero-content { position: relative; }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 12px;
+    opacity: 0; animation: fadeUp 0.6s ease forwards 0.2s;
+  }
+
+  .hero-tag::before {
+    content: '';
+    display: block; width: 40px; height: 1px;
+    background: var(--accent);
+  }
+
+  .hero-name {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(48px, 8vw, 88px);
+    font-weight: 700;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 16px;
+    opacity: 0; animation: fadeUp 0.7s ease forwards 0.35s;
+  }
+
+  .hero-name span { color: var(--accent); }
+
+  .hero-role {
+    font-size: 20px;
+    color: var(--text-dim);
+    margin-bottom: 40px;
+    opacity: 0; animation: fadeUp 0.7s ease forwards 0.5s;
+  }
+
+  .hero-role strong { color: var(--accent2); font-weight: 500; }
+
+  .hero-desc {
+    max-width: 520px;
+    font-size: 16px;
+    color: var(--text-dim);
+    line-height: 1.8;
+    margin-bottom: 48px;
+    opacity: 0; animation: fadeUp 0.7s ease forwards 0.65s;
+  }
+
+  .hero-btns {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    opacity: 0; animation: fadeUp 0.7s ease forwards 0.8s;
+  }
+
+  .btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    padding: 14px 28px;
+    border-radius: 4px;
+    text-decoration: none;
+    letter-spacing: 0.06em;
+    transition: all 0.25s;
+    cursor: pointer;
+    display: inline-block;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #080b10;
+    font-weight: 700;
+    border: none;
+  }
+  .btn-primary:hover {
+    background: #00d488;
+    box-shadow: 0 0 30px rgba(0,245,160,0.4);
+    transform: translateY(-2px);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .hero-stats {
+    position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 32px;
+    opacity: 0; animation: fadeLeft 0.8s ease forwards 1s;
+  }
+
+  .stat {
+    text-align: right;
+    border-right: 2px solid var(--accent);
+    padding-right: 24px;
+  }
+
+  .stat-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-top: 4px;
+  }
+
+  /* ── Section header ── */
+  .sec-header {
+    display: flex; align-items: center; gap: 20px;
+    margin-bottom: 64px;
+  }
+
+  .sec-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    opacity: 0.6;
+  }
+
+  .sec-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .sec-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* ── Skills ── */
+  #skills { background: var(--bg2); }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .skill-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .skill-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s;
+  }
+
+  .skill-card:hover { border-color: rgba(0,245,160,0.3); transform: translateY(-4px); }
+  .skill-card:hover::before { transform: scaleX(1); }
+
+  .skill-icon {
+    font-size: 28px; margin-bottom: 16px;
+  }
+
+  .skill-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+
+  .skill-tags {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 16px;
+  }
+
+  .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 3px;
+    background: rgba(0,245,160,0.08);
+    border: 1px solid rgba(0,245,160,0.2);
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── Experience ── */
+  .exp-list { display: flex; flex-direction: column; gap: 0; }
+
+  .exp-item {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 0 48px;
+    padding: 40px 0;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .exp-item:first-child { border-top: 1px solid var(--border); }
+
+  .exp-left { padding-top: 4px; }
+
+  .exp-period {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .exp-company {
+    font-size: 14px;
+    color: var(--text-dim);
+  }
+
+  .exp-role {
+    font-family: 'Space Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .exp-desc {
+    font-size: 15px;
+    color: var(--text-dim);
+    line-height: 1.8;
+    margin-bottom: 16px;
+  }
+
+  /* ── Projects ── */
+  #projects { background: var(--bg2); }
+
+  .proj-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px;
+  }
+
+  .proj-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 32px;
+    transition: all 0.3s;
+    display: flex; flex-direction: column;
+    gap: 16px;
+    cursor: pointer;
+  }
+
+  .proj-card:hover {
+    border-color: rgba(0,212,255,0.4);
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .proj-header { display: flex; justify-content: space-between; align-items: flex-start; }
+
+  .proj-icon { font-size: 32px; }
+
+  .proj-links { display: flex; gap: 12px; }
+
+  .proj-link {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    transition: color 0.2s;
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+  }
+  .proj-link:hover { color: var(--accent2); border-color: var(--accent2); }
+
+  .proj-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .proj-desc { font-size: 14px; color: var(--text-dim); line-height: 1.7; }
+
+  .proj-tech {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: auto;
+  }
+
+  .tech-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 3px 8px;
+    background: rgba(0,212,255,0.06);
+    border: 1px solid rgba(0,212,255,0.15);
+    color: var(--accent2);
+    border-radius: 3px;
+  }
+
+  /* ── Contact ── */
+  #contact { text-align: center; }
+
+  .contact-inner { max-width: 600px; margin: 0 auto; }
+
+  .contact-title {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 24px;
+  }
+
+  .contact-title span { color: var(--accent); }
+
+  .contact-desc {
+    font-size: 16px;
+    color: var(--text-dim);
+    margin-bottom: 48px;
+    line-height: 1.8;
+  }
+
+  .contact-links {
+    display: flex; justify-content: center; gap: 24px; flex-wrap: wrap;
+    margin-top: 48px;
+  }
+
+  .contact-link {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px;
+    transition: color 0.2s;
+  }
+  .contact-link:hover { color: var(--accent); }
+
+  /* ── Footer ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: relative; z-index: 1;
+  }
+
+  .footer-copy {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+  }
+
+  .footer-status {
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeLeft {
+    from { opacity: 0; transform: translate(30px, -50%); }
+    to   { opacity: 1; transform: translate(0, -50%); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0,245,160,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(0,245,160,0); }
+  }
+
+  /* ── Scroll animations ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .container { padding: 0 24px; }
+    section { padding: 80px 0; }
+    .hero-stats { display: none; }
+    .exp-item { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-logo">// 陳立安</div>
+  <ul class="nav-links">
+    <li><a href="#skills">技能</a></li>
+    <li><a href="#experience">經歷</a></li>
+    <li><a href="#projects">專案</a></li>
+    <li><a href="#contact">聯絡</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- Hero -->
+  <section id="hero">
+    <div class="container" style="position:relative; width:100%;">
+      <div class="hero-glow"></div>
+      <div class="hero-content">
+        <p class="hero-tag">可應徵 · 台北 · 全端工程師</p>
+        <h1 class="hero-name">陳<span>立</span>安</h1>
+        <p class="hero-role">Full-Stack Engineer &amp; <strong>UI/UX Enthusiast</strong></p>
+        <p class="hero-desc">
+          熱衷於打造高效能、視覺精緻的 Web 應用。擅長從產品設計到後端架構，
+          將複雜的技術問題轉化為優雅的使用者體驗。
+        </p>
+        <div class="hero-btns">
+          <a href="#projects" class="btn btn-primary">查看作品</a>
+          <a href="#contact" class="btn btn-outline">聯絡我</a>
+        </div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num">5+</div>
+          <div class="stat-label">年資歷</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">30+</div>
+          <div class="stat-label">完成專案</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">12</div>
+          <div class="stat-label">合作客戶</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills -->
+  <section id="skills">
+    <div class="container">
+      <div class="sec-header reveal">
+        <span class="sec-num">01</span>
+        <h2 class="sec-title">技術能力</h2>
+        <div class="sec-line"></div>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-card reveal">
+          <div class="skill-icon">⚡</div>
+          <div class="skill-title">前端開發</div>
+          <p style="font-size:14px;color:var(--text-dim)">打造高效能、流暢的使用者介面，注重細節與互動體驗。</p>
+          <div class="skill-tags">
+            <span class="tag">React</span>
+            <span class="tag">TypeScript</span>
+            <span class="tag">Next.js</span>
+            <span class="tag">Tailwind</span>
+          </div>
+        </div>
+        <div class="skill-card reveal">
+          <div class="skill-icon">🔧</div>
+          <div class="skill-title">後端開發</div>
+          <p style="font-size:14px;color:var(--text-dim)">設計穩健的 API 與服務架構，確保系統擴展性與安全性。</p>
+          <div class="skill-tags">
+            <span class="tag">Node.js</span>
+            <span class="tag">Python</span>
+            <span class="tag">PostgreSQL</span>
+            <span class="tag">Redis</span>
+          </div>
+        </div>
+        <div class="skill-card reveal">
+          <div class="skill-icon">☁️</div>
+          <div class="skill-title">雲端 &amp; DevOps</div>
+          <p style="font-size:14px;color:var(--text-dim)">建置 CI/CD 流程，部署容器化應用於雲端基礎設施。</p>
+          <div class="skill-tags">
+            <span class="tag">AWS</span>
+            <span class="tag">Docker</span>
+            <span class="tag">GitHub Actions</span>
+            <span class="tag">Terraform</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Experience -->
+  <section id="experience">
+    <div class="container">
+      <div class="sec-header reveal">
+        <span class="sec-num">02</span>
+        <h2 class="sec-title">工作經歷</h2>
+        <div class="sec-line"></div>
+      </div>
+      <div class="exp-list">
+
+        <div class="exp-item reveal">
+          <div class="exp-left">
+            <div class="exp-period">2022 — 現在</div>
+            <div class="exp-company">科技新創 XYZ</div>
+          </div>
+          <div class="exp-right">
+            <h3 class="exp-role">資深全端工程師</h3>
+            <p class="exp-desc">
+              主導核心產品的前後端架構重構，將系統回應速度提升 60%。
+              帶領 4 人工程團隊，建立 Code Review 與測試文化，
+              並推動 CI/CD 自動化流程落地。
+            </p>
+            <div class="skill-tags">
+              <span class="tag">React</span>
+              <span class="tag">Node.js</span>
+              <span class="tag">AWS</span>
+              <span class="tag">PostgreSQL</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="exp-item reveal">
+          <div class="exp-left">
+            <div class="exp-period">2020 — 2022</div>
+            <div class="exp-company">ABC 軟體公司</div>
+          </div>
+          <div class="exp-right">
+            <h3 class="exp-role">前端工程師</h3>
+            <p class="exp-desc">
+              負責電商平台前端開發，實作購物車、金流串接等核心功能。
+              優化首頁載入速度，LCP 從 4.5s 降至 1.8s，
+              顯著提升轉換率。
+            </p>
+            <div class="skill-tags">
+              <span class="tag">Vue.js</span>
+              <span class="tag">Nuxt.js</span>
+              <span class="tag">GraphQL</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="exp-item reveal">
+          <div class="exp-left">
+            <div class="exp-period">2019 — 2020</div>
+            <div class="exp-company">DEF 數位代理</div>
+          </div>
+          <div class="exp-right">
+            <h3 class="exp-role">初級工程師</h3>
+            <p class="exp-desc">
+              參與多個品牌官網與 Landing Page 開發，
+              熟悉敏捷開發流程與版本控制，奠定紮實的工程基礎。
+            </p>
+            <div class="skill-tags">
+              <span class="tag">HTML/CSS</span>
+              <span class="tag">JavaScript</span>
+              <span class="tag">WordPress</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section id="projects">
+    <div class="container">
+      <div class="sec-header reveal">
+        <span class="sec-num">03</span>
+        <h2 class="sec-title">精選專案</h2>
+        <div class="sec-line"></div>
+      </div>
+      <div class="proj-grid">
+
+        <div class="proj-card reveal">
+          <div class="proj-header">
+            <div class="proj-icon">🛒</div>
+            <div class="proj-links">
+              <a href="#" class="proj-link">↗ Demo</a>
+              <a href="#" class="proj-link">GitHub</a>
+            </div>
+          </div>
+          <h3 class="proj-title">SmartCart</h3>
+          <p class="proj-desc">
+            AI 驅動的個人化電商平台，整合推薦演算法與即時庫存系統，
+            月活躍用戶超過 8,000 人。
+          </p>
+          <div class="proj-tech">
+            <span class="tech-tag">Next.js</span>
+            <span class="tech-tag">Python</span>
+            <span class="tech-tag">Redis</span>
+            <span class="tech-tag">Stripe</span>
+          </div>
+        </div>
+
+        <div class="proj-card reveal">
+          <div class="proj-header">
+            <div class="proj-icon">📊</div>
+            <div class="proj-links">
+              <a href="#" class="proj-link">↗ Demo</a>
+              <a href="#" class="proj-link">GitHub</a>
+            </div>
+          </div>
+          <h3 class="proj-title">DataViz Dashboard</h3>
+          <p class="proj-desc">
+            即時數據視覺化儀表板，支援多資料源串接與自訂圖表，
+            幫助企業快速做出數據決策。
+          </p>
+          <div class="proj-tech">
+            <span class="tech-tag">React</span>
+            <span class="tech-tag">D3.js</span>
+            <span class="tech-tag">WebSocket</span>
+            <span class="tech-tag">Go</span>
+          </div>
+        </div>
+
+        <div class="proj-card reveal">
+          <div class="proj-header">
+            <div class="proj-icon">🔐</div>
+            <div class="proj-links">
+              <a href="#" class="proj-link">↗ Demo</a>
+              <a href="#" class="proj-link">GitHub</a>
+            </div>
+          </div>
+          <h3 class="proj-title">AuthKit</h3>
+          <p class="proj-desc">
+            開源身份驗證函式庫，支援 OAuth2、TOTP、WebAuthn，
+            npm 周下載量超過 15,000 次。
+          </p>
+          <div class="proj-tech">
+            <span class="tech-tag">TypeScript</span>
+            <span class="tech-tag">JWT</span>
+            <span class="tech-tag">WebAuthn</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <div class="container">
+      <div class="contact-inner">
+        <div class="sec-header reveal" style="justify-content:center;">
+          <span class="sec-num">04</span>
+          <h2 class="sec-title">聯絡我</h2>
+        </div>
+        <h2 class="contact-title reveal">讓我們一起<br>打造<span>下一個</span>作品</h2>
+        <p class="contact-desc reveal">
+          目前開放全職機會或自由接案合作。<br>
+          如果你有有趣的專案，歡迎隨時聯絡！
+        </p>
+        <a href="mailto:lian.chen@example.com" class="btn btn-primary reveal">✉ 傳送郵件</a>
+        <div class="contact-links reveal">
+          <a href="#" class="contact-link">⭐ GitHub</a>
+          <a href="#" class="contact-link">💼 LinkedIn</a>
+          <a href="#" class="contact-link">🐦 Twitter</a>
+          <a href="#" class="contact-link">📄 下載履歷</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-copy">© 2026 陳立安 · 用 ♥ 打造</div>
+  <div class="footer-status">
+    <div class="status-dot"></div>
+    開放洽談機會
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Nav active state
+  window.addEventListener('scroll', () => {
+    const nav = document.querySelector('nav');
+    nav.style.borderBottomColor = window.scrollY > 50 ? 'rgba(33,38,45,0.8)' : 'rgba(33,38,45,1)';
+  });
+</script>
+</body>
+</html>
